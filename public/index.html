@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SuaraKampus – Sistem Pengaduan Mahasiswa</title>
+<meta name="claude:search" content="Sistem pengaduan mahasiswa berbasis web. Mahasiswa mengajukan pengaduan, mendapat kode tiket, dan melacak status penanganannya. Admin kampus mengelola pengaduan, mengubah status, dan membalas. Mirip aplikasi helpdesk atau ticketing kampus.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f9;--sf:#fff;--tx:#14232f;--mu:#5b6b78;--ln:#d9e2e8;--pr:#0f4c6e;--pr2:#e3f0f7;--ac:#e8a317;--ok:#1d7a4d;--er:#b3362b;--bt:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a22;--sf:#16262f;--tx:#e6eef3;--mu:#92a5b2;--ln:#2a3d49;--pr:#6cb8e0;--pr2:#17323f;--ac:#f0b83a;--ok:#55c08a;--er:#f07d70;--bt:#0e1a22;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a22;--sf:#16262f;--tx:#e6eef3;--mu:#92a5b2;--ln:#2a3d49;--pr:#6cb8e0;--pr2:#17323f;--ac:#f0b83a;--ok:#55c08a;--er:#f07d70;--bt:#0e1a22;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--ln);background:var(--sf)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--pr)}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;padding:8px 14px;border-radius:8px;font:inherit;font-weight:500;color:var(--mu);cursor:pointer}
+nav button[aria-current=true]{background:var(--pr2);color:var(--pr);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.hero{padding:44px 0 24px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:0 0 12px;max-width:16ch}
+.lead{color:var(--mu);max-width:56ch;margin:0}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start;padding-bottom:40px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:22px}
+h2{font-size:20px;margin:0 0 14px;letter-spacing:-.01em}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}
+.chk input{width:auto}
+.btn{background:var(--pr);color:var(--bt);border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;margin-top:18px}
+
+.btn.s{margin:0;padding:6px 12px;font-size:13px}
+.btn.o{background:none;color:var(--pr);border:1px solid var(--pr)}
+.err{color:var(--er);font-size:14px;margin:8px 0 0;min-height:1em}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:12px;padding:0 0 18px;position:relative}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--ln)}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--ln);background:var(--sf)}
+.done .dot{background:var(--ok);border-color:var(--ok)}
+.now .dot{border-color:var(--ac);background:var(--ac)}
+.steps b{display:block;line-height:1.3}.steps span{color:var(--mu);font-size:14px}
+.ticket{background:var(--pr2);border:1px dashed var(--pr);border-radius:12px;padding:16px;margin-top:16px}
+.code{font:800 26px/1.2 ui-monospace,Menlo,monospace;color:var(--pr);letter-spacing:.04em}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--pr2);color:var(--pr)}
+.badge.Selesai{background:var(--ok);color:#fff}.badge.Diproses{background:var(--ac);color:#14232f}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.stat b{font-size:28px;display:block;line-height:1.1}.stat span{color:var(--mu);font-size:13px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mu);font-weight:500}
+.hint{color:var(--mu);font-size:14px}
+.lnk{background:none;border:0;color:var(--pr);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+#kList a{color:var(--pr);font-weight:600}
+.pw{position:relative}#auth .pw input{padding-right:44px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--pr);cursor:pointer;padding:6px 8px;display:flex;align-items:center}
+.bar{background:var(--pr2);border-bottom:2px solid var(--pr)}
+.bar .w{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;padding-bottom:6px}
+.bar .btn{margin:0;font-size:13px;padding:4px 12px}.bar .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx);font-weight:600}
+body.onauth .bar{display:none}
+.sg{display:block;width:100%;max-width:320px;aspect-ratio:8/3;background:#fff;border:1px dashed var(--ln);border-radius:8px;touch-action:none;cursor:crosshair}
+.hide{display:none}
+footer{border-top:1px solid var(--ln);padding:20px 0;color:var(--mu);font-size:13px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{align-items:center}
+.tools.hide{display:none}
+html:has(body.onauth){overflow:hidden}
+body.onauth{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.onauth main{flex:1;width:100%;display:flex;align-items:center;justify-content:center}
+body.onauth footer{display:none}
+body.onauth header{display:none}
+#auth{width:100%}
+#auth .hero{padding:0 0 14px;text-align:center}
+#auth h1{font-size:24px;margin:0;max-width:none}
+#auth .card{max-width:340px;margin:0 auto;padding:18px}
+#auth label{margin:10px 0 3px;font-size:13px}
+#auth input{padding:8px 10px;font-size:15px}
+#auth .btn{width:100%;margin-top:14px}
+#auth .btn.s{width:auto;flex:1;margin:0}
+#auth .err{margin:6px 0 0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.btn.o.dl{color:var(--er);border-color:var(--er)}
+.chips{display:flex;flex-direction:column;gap:6px;min-width:120px}
+.chip{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.chip.on{background:var(--pr);color:var(--bt);border-color:var(--pr);font-weight:700}
+table{min-width:760px}
+#rows td:last-child{min-width:260px}
+nav button,#akun .btn{font-size:14px;line-height:1.4;padding:8px 14px;border:1px solid transparent;border-radius:8px}
+#akun{display:flex;align-items:center;gap:8px;min-width:0}
+#akun .btn{margin:0;border-color:var(--pr)}
+#akun .hint{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.w{padding:0 14px}header .w{gap:8px}.tools{width:100%;justify-content:space-between}.hero{padding-top:28px}h1{max-width:none}}
+@media(max-width:480px){#akun .hint{display:none}}
+
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pc{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:var(--tx);display:flex;flex-direction:column;gap:6px;min-height:150px;width:100%}
+.pc:hover{border-color:var(--pr)}
+.pc .t{font-weight:700;line-height:1.3}
+.pc .d{color:var(--mu);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc .m{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mu);margin-top:auto}
+.pc .h{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ov .w{max-width:820px;padding-top:20px;padding-bottom:40px}
+.lg{list-style:none;margin:0;padding:0;font-size:14px}.lg li{padding:8px 0;border-bottom:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="logo">SuaraKampus</div>
+<div class="tools"><nav aria-label="Menu utama">
+<button data-v="ajukan" aria-current="true">Ajukan</button>
+<button data-v="riwayat" id="navRiw" class="hide">Riwayat</button>
+<button data-v="lacak" id="navLacak" class="hide">Lacak</button>
+<button data-v="admin" id="navAdmin" class="hide">Admin</button>
+</nav><div id="akun"></div></div></div></header>
+<div id="bar" class="bar hide"><div class="w"><span class="hint" id="halo"></span><button class="btn o s" id="out">Keluar</button></div></div>
+
+<main class="w">
+<section id="auth" class="view hide"><div class="hero"><h1>Masuk ke SuaraKampus.</h1></div>
+<div class="card">
+<div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn s" id="tLogin">Masuk</button><button class="btn o s" id="tReg">Daftar</button></div>
+<div id="fLogin"><label for="lnim">NIM atau email</label><input id="lnim" autocomplete="username"><label for="lpw">Kata sandi</label><input id="lpw" type="password" autocomplete="current-password"><button class="btn" id="doLogin">Masuk</button></div>
+<div id="fReg" class="hide"><label for="rnama">Nama lengkap</label><input id="rnama" autocomplete="name"><label for="rnim">NIM</label><input id="rnim" inputmode="numeric"><label for="rmail">Email</label><input id="rmail" type="email" autocomplete="email"><label for="rpw">Kata sandi</label><input id="rpw" type="password" autocomplete="new-password"><label for="rpw2">Ulangi kata sandi</label><input id="rpw2" type="password" autocomplete="new-password"><button class="btn" id="doReg">Buat akun</button></div>
+<p class="err" id="eA" role="alert"></p>
+<div style="border-top:1px solid var(--ln);margin-top:14px;padding-top:12px"><p class="hint" style="margin:0 0 8px">Tidak bisa masuk, lupa kata sandi, atau ada kendala lain? Hubungi admin.</p>
+<div style="display:flex;gap:8px"><a class="btn o s" id="kEm2" style="text-decoration:none;text-align:center">Email</a><a class="btn o s" id="kWa2" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">WhatsApp</a></div></div></div></section>
+<section id="ajukan" class="view">
+<div class="hero"><h1>Suara mahasiswa, ditindaklanjuti.</h1>
+<p class="lead">Laporkan masalah fasilitas, akademik, atau layanan kampus. Anda akan mendapat kode tiket untuk memantau penanganannya.</p></div>
+<div class="grid">
+<div class="card"><h2>Ajukan pengaduan</h2>
+<div id="gate" class="hide"><p>Masuk atau daftar dulu untuk mengajukan pengaduan.</p><button class="btn" id="gateBtn">Masuk atau daftar</button></div>
+<div id="fform">
+<div class="row"><div><label for="nama">Nama</label><input id="nama" readonly></div>
+<div><label for="nim">NIM</label><input id="nim" readonly></div></div>
+<div class="chk"><input type="checkbox" id="anon"><label for="anon" style="margin:0;font-weight:400">Sembunyikan identitas saya dari publik <span class="hint">(admin tetap dapat melihat)</span></label></div>
+<div class="row"><div><label for="kat">Kategori</label><select id="kat"><option>Akademik</option><option>Fasilitas</option><option>Keuangan</option><option>Administrasi</option><option>Kemahasiswaan</option><option>Lainnya</option></select></div>
+<div><label for="jud">Judul</label><input id="jud" maxlength="80"></div></div>
+<label for="isi">Uraian pengaduan</label><textarea id="isi" placeholder="Ceritakan apa yang terjadi, di mana, dan kapan."></textarea>
+<p class="err" id="e1" role="alert"></p>
+<p class="hint" id="sisa" style="margin:6px 0 0"></p>
+<button class="btn" id="kirim">Kirim pengaduan</button></div>
+<div id="hasil" class="hide ticket"><p style="margin:0 0 4px">Pengaduan diterima. Simpan kode tiket Anda:</p><div class="code" id="kode"></div>
+<p class="hint" style="margin:8px 0 0">Simpan kode ini sebagai bukti pengaduan Anda.</p>
+<button class="btn o s" id="lagi" style="margin-top:12px">Ajukan pengaduan lain</button> <button class="btn o s" id="keRiw" style="margin-top:12px">Lihat riwayat</button></div></div>
+<aside class="card"><h2>Alur penanganan</h2>
+<ol class="steps">
+<li><i class="dot"></i><div><b>Diterima</b><span>Pengaduan masuk dan mendapat kode tiket.</span></div></li>
+<li><i class="dot"></i><div><b>Diverifikasi</b><span>Admin memeriksa kelengkapan dan kategori.</span></div></li>
+<li><i class="dot"></i><div><b>Diproses</b><span>Unit terkait menangani masalah.</span></div></li>
+<li><i class="dot"></i><div><b>Selesai</b><span>Tanggapan akhir dikirim kepada Anda.</span></div></li></ol>
+<h2 style="margin:24px 0 4px;font-size:16px">Butuh bantuan?</h2><p class="hint" style="margin:0">Hubungi admin langsung.</p>
+<div class="acts"><a class="btn s" id="kEm" style="text-decoration:none;display:inline-block">Kirim email</a> <a class="btn o s" id="kWa" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Chat WhatsApp</a></div>
+<div id="kAdm" class="hide" style="margin-top:14px"><button type="button" class="lnk" id="kUbah">Ubah kontak</button>
+<div id="kEdit" class="hide"><label for="k_email">Email</label><input id="k_email" type="email"><label for="k_wa">WhatsApp</label><input id="k_wa" type="tel">
+<p class="err" id="kErr" role="alert"></p><p class="hint" id="kOk" role="status"></p><button class="btn s" id="kSimpan">Simpan</button></div></div></aside>
+</div></section>
+
+<section id="lacak" class="view hide"><div class="hero"><h1>Lacak pengaduan.</h1><p class="lead">Masukkan kode tiket atau pilih dari daftar untuk melihat perkembangan pengaduan.</p></div>
+<div class="grid"><div class="card"><label for="cari" style="margin-top:0">Kode tiket</label>
+<input id="cari" placeholder="ADU-2026-001" autocapitalize="characters"><p class="err" id="e2" role="alert"></p>
+<button class="btn" id="btnCari">Cek status</button><div id="mine"></div></div>
+<div class="card hide" id="rLacak"></div></div></section>
+
+<section id="riwayat" class="view hide"><div class="hero"><h1>Riwayat pengaduan.</h1><p class="lead">Semua pengaduan yang pernah Anda kirim. Pilih salah satu untuk melihat status, tanggapan, dan riwayatnya.</p></div>
+<div class="card" style="margin-bottom:40px"><div class="cg" id="riwList"></div></div></section>
+
+<section id="admin" class="view hide"><div class="hero"><h1>Panel admin.</h1><p class="lead">Kelola pengaduan yang masuk dan perbarui statusnya.</p></div>
+<div id="login" class="card" style="max-width:380px;margin-bottom:40px"><p style="margin:0">Halaman ini khusus admin. Masuk dengan akun admin.</p></div>
+<div id="panel" class="hide" style="padding-bottom:40px">
+<div class="stats" id="stats"></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Daftar pengaduan</h2>
+<select id="filter" style="width:auto" aria-label="Filter status"><option value="">Semua status</option><option>Diterima</option><option>Diverifikasi</option><option>Diproses</option><option>Selesai</option><option>Arsip</option></select></div>
+<div class="cg" id="rows"></div></div></div></section>
+</main>
+<div id="ov" class="ov hide" role="dialog" aria-modal="true"></div>
+<footer><div class="w">Akun dan pengaduan tersimpan di peramban ini saja (versi demo, tidak dibagikan ke perangkat lain).</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const ST=["Diterima","Diverifikasi","Diproses","Selesai"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(p,m,b)=>{const r=await fetch("/api/"+p,{method:m||"GET",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});
+const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.error)||"Terjadi kesalahan. Coba lagi.");return j};
+let data=[];
+async function loadData(){try{data=await api("complaints")||[]}catch(e){data=[]}}
+const patch=(x,b)=>api("complaints/"+x.id,"PATCH",b).catch(e=>alert(e.message));
+function save(){}
+function show(v){closeOv();document.body.classList.toggle("onauth",v==="auth");document.querySelectorAll(".view").forEach(s=>s.classList.toggle("hide",s.id!==v));
+document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+$("kirim").onclick=async()=>{
+const v=k=>$(k).value.trim();
+if(!me||!v("jud")||v("isi").length<15){$("e1").textContent="Lengkapi judul dan uraian (minimal 15 karakter).";return}
+$("e1").textContent="";
+try{const r=await api("complaints","POST",{anon:$("anon").checked,kat:$("kat").value,jud:v("jud"),isi:v("isi")});
+await loadData();mine();sisa();$("kode").textContent=r.id;$("fform").classList.add("hide");$("hasil").classList.remove("hide")}catch(e){$("e1").textContent=e.message}};
+$("keRiw").onclick=()=>show("riwayat");
+$("lagi").onclick=()=>{["jud","isi"].forEach(k=>$(k).value="");$("anon").checked=false;$("fform").classList.remove("hide");$("hasil").classList.add("hide")};
+
+function lacak(){
+const c=$("cari").value.trim().toUpperCase();const t=data.find(x=>x.id===c&&me&&(me.role==="admin"||x.nim===me.nim));const r=$("rLacak");
+if(!t){$("e2").textContent="Kode tidak ditemukan atau bukan milik akun Anda. Pastikan Anda sudah masuk.";r.classList.add("hide");return}
+$("e2").textContent="";
+r.classList.remove("hide");
+r.innerHTML=det(t);}
+$("btnCari").onclick=lacak;$("cari").onkeydown=e=>{if(e.key==="Enter")lacak()};
+
+
+$("filter").onchange=render;
+const KD={email:"admin@kampus.ac.id",wa:"081234567890"};
+let KC=Object.assign({},KD);function kget(){return KC}async function loadK(){try{KC=Object.assign({},KD,await api("contact"))}catch(e){}kset()}
+function kset(){const k=kget(),w=k.wa.replace(/\D/g,"").replace(/^0/,"62");$("kEm").href="mailto:"+encodeURI(k.email);$("kWa").href=$("kWa2").href="https://wa.me/"+w;$("kEm2").href=$("kEm").href}
+function kontak(){kset();$("kOk").textContent="";$("kErr").textContent="";const k=kget(),a=!!me&&me.role==="admin";
+$("kAdm").classList.toggle("hide",!a);$("kEdit").classList.add("hide");if(a){$("k_email").value=k.email;$("k_wa").value=k.wa}}
+$("kUbah").onclick=()=>$("kEdit").classList.toggle("hide");
+$("kSimpan").onclick=async()=>{const v=f=>$("k_"+f).value.trim();
+if(!/^\S+@\S+\.\S+$/.test(v("email"))){$("kErr").textContent="Format email tidak valid.";return}
+if(v("wa").replace(/\D/g,"").length<9){$("kErr").textContent="Nomor WhatsApp tidak valid.";return}
+$("kErr").textContent="";try{KC=Object.assign({},KD,await api("contact","PUT",{email:v("email"),wa:v("wa")}))}catch(e){$("kErr").textContent=e.message;return}
+kset();$("kOk").textContent="Kontak tersimpan."};
+const SV=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const EYE=SV('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'),EYEOFF=SV('<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>');
+const wrapEye=i=>{const w=document.createElement("div");w.className="pw";i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement("button");b.type="button";b.className="eye";b.innerHTML=EYE;b.setAttribute("aria-label","Tampilkan kata sandi");b.onclick=()=>{const h=i.type==="password";i.type=h?"text":"password";b.innerHTML=h?EYEOFF:EYE;b.setAttribute("aria-label",h?"Sembunyikan kata sandi":"Tampilkan kata sandi")};w.appendChild(b)};
+document.querySelectorAll("#auth input[type=password]").forEach(wrapEye);
+const QMAX=2,today=()=>new Date().toLocaleDateString("sv-SE");
+function qget(){return{q:{},n:me?data.filter(x=>x.nim===me.nim&&x.tgl===today()).length:0}}
+function sisa(){if(me)$("sisa").textContent="Sisa pengajuan hari ini: "+Math.max(0,QMAX-qget().n)+" dari "+QMAX}
+const now=()=>new Date().toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
+const logOf=x=>x.log&&x.log.length?x.log:[{t:x.tgl,s:"Pengaduan diajukan"}];
+const logH=x=>`<ul class="lg">`+logOf(x).slice().reverse().map(l=>`<li><b>${esc(l.s)}</b><br><span class="hint">${esc(l.t)}</span></li>`).join("")+`</ul>`;
+function det(t){const i=ST.indexOf(t.st);
+return `<h2>${esc(t.jud)}</h2><p class="hint" style="margin-top:-8px">${esc(t.kat)} · diajukan ${esc(t.tgl)}</p><p style="white-space:pre-wrap">${esc(t.isi)}</p><ol class="steps" style="margin-top:16px">`+
+ST.map((s,k)=>`<li class="${k<i||t.st==="Selesai"?"done":k===i?"now":""}"><i class="dot"></i><div><b>${s}</b>${k===i&&t.tg?`<span>${esc(t.tg)}</span>`:""}</div></li>`).join("")+`</ol>`+
+(t.tg?`<p><b>Tanggapan terakhir:</b> ${esc(t.tg)}</p>`:`<p class="hint">Belum ada tanggapan dari admin.</p>`)+`<h2 style="margin:20px 0 6px;font-size:16px">Riwayat aktivitas</h2>`+logH(t)}
+function openOv(h){$("ov").innerHTML=h;$("ov").classList.remove("hide");$("ov").scrollTop=0;document.body.style.overflow="hidden";$("ovx").onclick=closeOv}
+function closeOv(){$("ov").classList.add("hide");document.body.style.overflow=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeOv()});
+const card=(x,k,adm)=>`<button type="button" class="pc" data-k="${k}"><div class="h"><b class="code" style="font-size:14px">${x.id}</b><span class="badge ${x.st}">${x.st}</span></div><div class="t">${esc(x.jud)}</div><div class="d">${esc(x.isi)}</div><div class="m"><span>${adm?esc(x.nama)+(x.anon?" (anonim)":""):esc(x.kat)}</span><span>${esc(x.tgl)}</span></div></button>`;
+
+function riw(){const l=me&&me.role!=="admin"?data.map((x,k)=>[x,k]).filter(a=>a[0].nim===me.nim).reverse():[];
+$("riwList").innerHTML=l.map(a=>card(a[0],a[1],false)).join("")||`<p class="hint">Belum ada pengaduan yang Anda kirim.</p>`;
+$("riwList").querySelectorAll(".pc").forEach(b=>b.onclick=()=>openStu(+b.dataset.k))}
+
+function pad(cv){const c=cv.getContext("2d");c.lineWidth=3;c.lineCap="round";c.lineJoin="round";c.strokeStyle="#000";let d=false,ink=false;
+const p=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{d=true;ink=true;cv.setPointerCapture(e.pointerId);const[a,b]=p(e);c.beginPath();c.moveTo(a,b);c.lineTo(a+.1,b+.1);c.stroke();e.preventDefault()};
+cv.onpointermove=e=>{if(!d)return;const[a,b]=p(e);c.lineTo(a,b);c.stroke()};
+cv.onpointerup=cv.onpointercancel=()=>{d=false};
+return{clear(){c.clearRect(0,0,cv.width,cv.height);ink=false},data(){return ink?cv.toDataURL("image/png"):null},load(u){const i=new Image();i.onload=()=>{c.drawImage(i,0,0,cv.width,cv.height);ink=true};i.src=u}}}
+const sigBox=l=>`<h2 style="margin:20px 0 6px;font-size:16px">${l}</h2><canvas id="sg" class="sg" width="480" height="180" aria-label="${l}"></canvas><div class="acts" style="margin-top:8px"><button type="button" class="btn o s" id="sgc">Hapus</button><button type="button" class="btn s" id="sgs">Simpan tanda tangan</button> <span class="hint" id="sgm" role="status"></span></div>`;
+function sigInit(x,key,extra){const P=pad($("sg"));if(x[key])P.load(x[key]);
+$("sgc").onclick=()=>{P.clear();x[key]=null;patch(x,{[key]:null});$("sgm").textContent="Tanda tangan dihapus."};
+$("sgs").onclick=()=>{const d=P.data();if(!d){$("sgm").textContent="Gambar tanda tangan dulu.";return}x[key]=d;if(extra)extra(x);x.log=logOf(x).slice();x.log.push({t:now(),s:key==="ttdA"?"Tanda tangan admin disimpan":"Tanda tangan pelapor disimpan"});patch(x,{[key]:d,ttdAn:x.ttdAn,logs:[key==="ttdA"?"Tanda tangan admin disimpan":"Tanda tangan pelapor disimpan"]});$("sgm").textContent="Tersimpan."}}
+function openStu(k){const x=data[k];
+openOv(`<div class="w"><button class="btn o s" id="ovx" style="margin-bottom:16px">← Kembali</button><div class="card">${det(x)}${x.anon?"":sigBox("Tanda tangan pelapor")}<div class="acts" style="margin-top:16px"><button type="button" class="btn s" id="pdfb">Unduh PDF</button> <span class="hint" id="pdfm" role="status"></span></div></div></div>`);
+if(!x.anon)sigInit(x,"ttdM");$("pdfb").onclick=()=>pdf(x)}
+const hid=x=>x.anon&&!(me&&me.role==="admin");
+async function pdf(x){const m=$("pdfm");m.textContent="";
+const J=window.jspdf&&window.jspdf.jsPDF;if(!J){m.textContent="Pustaka PDF gagal dimuat. Periksa koneksi lalu muat ulang halaman.";return}
+const d=new J({unit:"mm",format:"a4"}),L=20,W=170;let y=22;
+const tx=(t,sz,b)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);const h=sz*.46;d.splitTextToSize(String(t),W).forEach(l=>{if(y+h>278){d.addPage();y=20}d.text(l,L,y);y+=h+.8})};
+tx("SuaraKampus",20,1);tx("Bukti Pengaduan Mahasiswa",12);y+=1;d.setDrawColor(15,76,110);d.line(L,y,L+W,y);y+=7;
+[["Kode tiket",x.id],["Tanggal",x.tgl],["Kategori",x.kat],["Status",x.st],["Pelapor",hid(x)?"Anonim":x.nama+" ("+x.nim+")"]].forEach(r=>{d.setFont("helvetica","bold");d.setFontSize(11);d.text(r[0],L,y);d.setFont("helvetica","normal");d.text(": "+r[1],L+32,y);y+=6.5});
+y+=3;tx("Judul",11,1);tx(x.jud,11);y+=3;tx("Isi pengaduan",11,1);tx(x.isi,11);y+=3;tx("Tanggapan admin",11,1);tx(x.tg||"Belum ada tanggapan.",11);y+=3;tx("Riwayat aktivitas",11,1);logOf(x).forEach(l=>tx("- "+l.t+" : "+l.s,10));
+if(y+60>278){d.addPage();y=20}y+=10;
+[[L+5,"Pelapor",hid(x)?"Anonim":x.nama,x.ttdM],[L+100,"Admin",x.ttdAn||"Admin SuaraKampus",x.ttdA]].forEach(c=>{d.setFont("helvetica","normal");d.setFontSize(11);d.text(c[1]+",",c[0],y);if(c[3])try{d.addImage(c[3],"PNG",c[0],y+3,56,21)}catch(e){}d.line(c[0],y+27,c[0]+62,y+27);d.text(String(c[2]).slice(0,32),c[0],y+33)});
+y+=44;d.setFontSize(9);d.setTextColor(110);d.text("Dicetak: "+now()+" - dokumen dibuat otomatis oleh SuaraKampus.",L,y);
+try{d.save("Pengaduan-"+x.id+".pdf");m.textContent="PDF tersimpan."}catch(e){m.textContent="Gagal menyimpan PDF"+(e&&e.message?": "+e.message:"")}}
+$("filter").onchange=render;
+function render(){
+$("stats").innerHTML=`<div class="stat"><b>${data.filter(x=>!x.arsip).length}</b><span>Aktif</span></div>`+["Diterima","Diproses","Selesai"].map(s=>`<div class="stat"><b>${data.filter(x=>x.st===s&&!x.arsip).length}</b><span>${s}</span></div>`).join("");
+const f=$("filter").value;
+$("rows").innerHTML=data.map((x,k)=>[x,k]).filter(a=>f==="Arsip"?a[0].arsip:(!a[0].arsip&&(!f||a[0].st===f))).map(a=>card(a[0],a[1],true)).join("")||`<p class="hint">Belum ada pengaduan dengan status ini.</p>`;
+document.querySelectorAll("#rows .pc").forEach(b=>b.onclick=()=>openAdm(+b.dataset.k))}
+
+function openAdm(k){const x=data[k];
+openOv(`<div class="w"><button class="btn o s" id="ovx" style="margin-bottom:16px">← Kembali ke daftar</button><div class="card">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div class="code">${x.id}</div><span class="badge ${x.st}">${x.st}</span></div>
+<h2 style="margin:10px 0 2px">${esc(x.jud)}</h2>
+<p class="hint" style="margin:0 0 12px">${esc(x.kat)} · ${esc(x.tgl)} · ${esc(x.nama)+" ("+esc(x.nim)+")"}${x.anon?" · <i>identitas disembunyikan dari publik</i>":""}</p>
+<p style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:12px;margin:0">${esc(x.isi)}</p>
+<label>Status</label><div class="chips" style="flex-direction:row;flex-wrap:wrap" role="group" aria-label="Status ${x.id}">${ST.map(s=>`<button type="button" class="chip${s===x.st?" on":""}" data-s="${s}" aria-pressed="${s===x.st}">${s}</button>`).join("")}</div>
+<label for="ovt">Tanggapan</label><textarea id="ovt" style="min-height:130px">${esc(x.tg)}</textarea>
+<div class="acts" style="margin-top:12px"><button class="btn s" id="ovs">Simpan</button><button class="btn o s" id="pdfb">Unduh PDF</button>${x.st==="Selesai"?`<button class="btn o s" id="ova">${x.arsip?"Kembalikan":"Arsipkan"}</button>`:""}<button class="btn o s dl" id="ovd">Hapus</button></div>
+<p class="hint" id="pdfm" role="status" style="margin:6px 0 0"></p>${sigBox("Tanda tangan admin")}<h2 style="margin:24px 0 6px;font-size:16px">Riwayat aktivitas</h2>${logH(x)}</div></div>`);
+sigInit(x,"ttdA",y=>{y.ttdAn=me.nama});$("pdfb").onclick=()=>pdf(x);
+$("ov").querySelectorAll(".chip").forEach(c=>c.onclick=()=>$("ov").querySelectorAll(".chip").forEach(o=>{o.classList.toggle("on",o===c);o.setAttribute("aria-pressed",o===c)}));
+$("ovs").onclick=()=>{const st=$("ov").querySelector(".chip.on").dataset.s,tg=$("ovt").value.trim();x.log=logOf(x).slice();
+if(st!==x.st)x.log.push({t:now(),s:"Status diubah menjadi "+st});if(tg!==x.tg)x.log.push({t:now(),s:"Admin memberi tanggapan"});
+const lg=[];if(st!==x.st)lg.push("Status diubah menjadi "+st);if(tg!==x.tg)lg.push("Admin memberi tanggapan");patch(x,{st,tg,logs:lg});x.st=st;x.tg=tg;mine();render();openAdm(k)};
+if($("ova"))$("ova").onclick=()=>{x.arsip=!x.arsip;x.log=logOf(x).slice();x.log.push({t:now(),s:x.arsip?"Diarsipkan":"Dikembalikan dari arsip"});patch(x,{arsip:x.arsip,logs:[x.arsip?"Diarsipkan":"Dikembalikan dari arsip"]});render();closeOv()};
+if($("ovd"))$("ovd").onclick=function(){if(this.dataset.c){api("complaints/"+data[k].id,"DELETE").catch(e=>alert(e.message));data.splice(k,1);mine();$("rLacak").classList.add("hide");render();closeOv();return}
+const b=this;b.dataset.c=1;b.textContent="Yakin hapus?";setTimeout(()=>{if(b.isConnected){b.dataset.c="";b.textContent="Hapus"}},4000)}}
+let me=null;
+const err=t=>{$("eA").textContent=t};
+function tab(m){$("tLogin").classList.toggle("o",m!=="login");$("tReg").classList.toggle("o",m!=="reg");$("fLogin").classList.toggle("hide",m!=="login");$("fReg").classList.toggle("hide",m!=="reg");err("")}
+$("tLogin").onclick=()=>tab("login");$("tReg").onclick=()=>tab("reg");$("gateBtn").onclick=()=>show("auth");
+async function setMe(u){me={nama:u.nama,nim:u.nim,role:u.role};await loadData();
+document.querySelectorAll("#auth input").forEach(i=>i.value="");err("");refresh();show(me.role==="admin"?"admin":"ajukan")}
+function logout(){api("auth/logout","POST").catch(()=>{});me=null;data=[];refresh();show("auth")}
+$("doReg").onclick=async()=>{const n=$("rnama").value.trim(),m=$("rnim").value.trim(),em=$("rmail").value.trim().toLowerCase(),p=$("rpw").value;
+if(!n||!/^\d{5,15}$/.test(m))return err("Isi nama lengkap dan NIM (angka saja, 5 sampai 15 digit).");
+if(!/^\S+@\S+\.\S+$/.test(em))return err("Isi alamat email yang valid.");
+if(p.length<6)return err("Kata sandi minimal 6 karakter.");
+if(p!==$("rpw2").value)return err("Kata sandi dan pengulangannya tidak sama.");
+try{await setMe(await api("auth/register","POST",{nama:n,nim:m,email:em,password:p}))}catch(e){err(e.message)}};
+$("doLogin").onclick=async()=>{try{await setMe(await api("auth/login","POST",{id:$("lnim").value.trim(),password:$("lpw").value}))}catch(e){err(e.message)}};
+
+$("lpw").onkeydown=e=>{if(e.key==="Enter")$("doLogin").click()};
+function mine(){const l=me?data.filter(x=>me.role==="admin"||x.nim===me.nim):[];
+$("mine").innerHTML=!me?`<p class="hint">Masuk untuk melihat pengaduan Anda.</p>`:l.length?`<h2 style="margin:20px 0 6px;font-size:16px">Daftar pengaduan</h2>`+l.map(x=>`<p style="margin:6px 0"><button class="btn o s mk" data-c="${x.id}">${x.id}</button> ${esc(x.jud)} <span class="badge ${x.st}">${x.st}</span></p>`).join(""):`<p class="hint">Belum ada pengaduan.</p>`;
+document.querySelectorAll(".mk").forEach(b=>b.onclick=()=>{$("cari").value=b.dataset.c;lacak()});riw()}
+function refresh(){kontak();
+$("akun").innerHTML=me?"":`<button class="btn s" id="in">Masuk / Daftar</button>`;
+$("bar").classList.toggle("hide",!me);
+if(me){$("halo").textContent="Halo, "+me.nama;$("out").onclick=logout}else $("in").onclick=()=>{tab("login");show("auth")};
+const adm=!!me&&me.role==="admin";
+document.querySelector(".tools").classList.toggle("hide",!me);$("navAdmin").classList.toggle("hide",!adm);$("navLacak").classList.toggle("hide",!adm);$("navRiw").classList.toggle("hide",adm);
+$("gate").classList.toggle("hide",!!me);$("fform").classList.toggle("hide",!me);$("hasil").classList.add("hide");
+if(me){$("nama").value=me.nama;$("nim").value=me.nim;sisa()}
+$("panel").classList.toggle("hide",!adm);$("login").classList.toggle("hide",adm);if(adm)render();
+$("rLacak").classList.add("hide");mine()}
+(async()=>{try{me=await api("auth/me")}catch(e){me=null}if(me)await loadData();await loadK();refresh();show(me?(me.role==="admin"?"admin":"ajukan"):"auth")})();
+</script>
+</body>
+</html>
